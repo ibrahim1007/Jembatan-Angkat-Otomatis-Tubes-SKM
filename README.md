@@ -1,296 +1,186 @@
 
-## Sistem Kendali Sudut Motor DC Berbasis PID untuk Jembatan Angkat Otomatis
+# SISTEM KENDALI SUDUT MOTOR DC BERBASIS PID UNTUK JEMBATAN ANGKAT OTOMATIS
 
-Automatic Bridge System merupakan prototipe jembatan angkat otomatis menggunakan motor DC Gearbox N20 yang dikendalikan dengan metode PID berbasis ESP32. Sistem menggunakan sensor ultrasonik HC-SR04 untuk mendeteksi kapal dan potensiometer B10K sebagai feedback posisi sudut jembatan.
+## INFORMASI KELOMPOK
 
----
-
-## 1. Project Overview
-
-Proyek ini bertujuan merancang sistem jembatan angkat otomatis yang dapat membuka dan menutup berdasarkan deteksi keberadaan kapal.
-
-ESP32 berfungsi sebagai pusat kendali yang memproses data sensor dan mengatur motor DC melalui driver L298N. Metode PID digunakan untuk mengontrol posisi sudut jembatan berdasarkan perbandingan setpoint dengan sudut aktual dari potensiometer.
-
-### Cara Kerja Sistem
-
-1. Kondisi awal jembatan berada pada sudut 0°.
-2. HC-SR04 mendeteksi keberadaan kapal.
-3. Jika jarak kapal kurang dari 10 cm, setpoint berubah menjadi 60°.
-4. Motor DC menggerakkan jembatan hingga mencapai sudut 60°.
-5. Potensiometer memberikan feedback sudut aktual kepada ESP32.
-6. PID mengolah selisih antara setpoint dan sudut aktual.
-7. Jembatan ditahan selama 10 detik.
-8. Setelah 10 detik, setpoint berubah menjadi 0°.
-9. Motor menggerakkan jembatan kembali ke posisi tertutup.
-
-### Parameter Sistem
-
-| Parameter | Nilai |
+| Keterangan | Informasi |
 |---|---|
-| Sudut tertutup | 0° |
-| Sudut terbuka | 60° |
-| Jarak deteksi kapal | < 10 cm |
-| Waktu tahan terbuka | 10 detik |
-| Waktu sampling PID | 20 ms |
-| Frekuensi sampling | 50 Hz |
-| Resolusi ADC ESP32 | 12-bit |
-| Resolusi PWM | 8-bit |
-| Frekuensi CPU ESP32 | 240 MHz |
+| Mata Kuliah | Sistem Kendali dan Mekanika (ACK3AAB3) |
+| Program Studi | S1 Teknik Komputer |
+| Kelas | TK-48-07 |
+| Kelompok | 1 |
+| Anggota 1 | Syahrul Gumilar |
+| Anggota 2 | Ghaitsa Najwa Sakib |
+| Anggota 3 | Farid Khaliq Ahmad |
+| Anggota 4 | Ibrahim Rufi |
 
 ---
 
-## 2. Features
+## 1. DESKRIPSI PROYEK
 
-- Automatic Ship Detection menggunakan HC-SR04.
-- Automatic Bridge Opening ketika kapal terdeteksi.
-- PID Position Control untuk mengatur sudut jembatan.
-- Position Feedback menggunakan potensiometer B10K.
-- Automatic Closing setelah waktu tunggu 10 detik.
-- Motor Direction Control menggunakan L298N.
-- PWM Speed Control untuk mengatur motor DC.
+Proyek ini merupakan perancangan jembatan angkat otomatis menggunakan motor DC dengan metode kendali PID digital berbasis ESP32.
 
----
+Sistem dirancang untuk mendeteksi keberadaan kapal menggunakan sensor ultrasonik dan mengatur posisi jembatan secara otomatis.
 
-## 3. Hardware Specifications
+**Target posisi jembatan:**
+- 0° : Posisi tertutup.
+- 60° : Posisi terbuka.
 
-| No. | Komponen | Spesifikasi | Fungsi |
-|---|---|---|---|
-| 1 | ESP32 DevKit V1 | 240 MHz, ADC 12-bit | Mikrokontroler utama |
-| 2 | Motor DC Gearbox N20 | 6V, 60 RPM | Penggerak jembatan |
-| 3 | L298N | Dual H-Bridge | Driver motor |
-| 4 | Potensiometer B10K | 10 kΩ | Feedback posisi sudut |
-| 5 | HC-SR04 | 2–400 cm | Deteksi kapal |
-| 6 | DC Adapter | 12V 2A | Sumber daya motor |
-| 7 | Resistor | 1 kΩ dan 2 kΩ | Pembagi tegangan Echo |
-| 8 | Kapasitor | 100 nF | Komponen pendukung |
+Potensiometer digunakan sebagai sensor feedback untuk membaca sudut aktual jembatan.
 
----
+## 2. TUJUAN
 
-## 4. Circuit & Connections
+1. Merancang sistem kendali posisi motor DC menggunakan PID digital.
+2. Mengatur posisi jembatan secara otomatis.
+3. Menganalisis pengaruh parameter Kp, Ki, dan Kd.
+4. Mengukur karakteristik respons sistem.
+5. Menguji kestabilan dan ketepatan posisi jembatan.
 
-### 4.1 Block Diagram
+## 3. KOMPONEN UTAMA
 
-![Block Diagram](assets/block_diagram.png)
+| Komponen | Spesifikasi |
+|---|---|
+| Mikrokontroler | ESP32 DevKit V1 |
+| Motor DC | Gearbox N20, 6 V, 60 RPM |
+| Driver Motor | L298N Dual H-Bridge |
+| Sensor Posisi | Potensiometer B10K, 10 kΩ |
+| Sensor Kapal | HC-SR04 |
+| Catu Daya | Adaptor 12 V / 2 A |
+| Kapasitor | 100 nF |
 
-### 4.2 Circuit Schematic
+## 4. DOKUMENTASI PENGERJAAN
 
-![Circuit Schematic](assets/schematic.png)
+### 4.1 Pembuatan dan Perakitan Mekanik
 
-### 4.3 Pin Configuration
+![Dokumentasi pembuatan mekanik](docs/images/dokumentasi-1.jpg)
 
-| Komponen | Pin Komponen | Koneksi |
-|---|---|---|
-| HC-SR04 | TRIG | GPIO ESP32 |
-| HC-SR04 | ECHO | GPIO ESP32 melalui pembagi tegangan |
-| Potensiometer B10K | Output | GPIO ADC ESP32 |
-| L298N | ENA | GPIO PWM ESP32 |
-| L298N | IN1 | GPIO ESP32 |
-| L298N | IN2 | GPIO ESP32 |
-| L298N | Motor Output | Motor DC N20 |
-| L298N | Power Input | DC Adapter 12V 2A |
-| ESP32 | Power | USB 5V |
-| Semua komponen | GND | Common Ground |
+*Gambar 1. Proses pembuatan dan perakitan bagian mekanik prototipe.*
 
-**Catatan:** Nomor GPIO aktual perlu diisi berdasarkan rangkaian dan program yang digunakan.
+### 4.2 Perakitan Elektronik dan Pemrograman
 
-### 4.4 Power Supply Configuration
+![Dokumentasi perakitan elektronik](docs/images/dokumentasi-2.jpg)
 
-- Adapter 12V 2A digunakan sebagai sumber daya driver motor L298N.
-- ESP32 mendapatkan daya melalui USB 5V.
-- Ground ESP32 dan driver motor harus terhubung.
-- Echo HC-SR04 menggunakan pembagi tegangan resistor 1 kΩ dan 2 kΩ sebelum masuk ke ESP32.
+*Gambar 2. Proses perakitan rangkaian elektronik dan pemrograman mikrokontroler.*
 
----
+## 5. FOTO REALISASI ALAT
 
-## 5. Project Documentation
+### 5.1 Tampilan Realisasi Pertama
 
-### 5.1 Mechanical Design
+![Realisasi alat tampak pertama](docs/images/alat-1.jpg)
 
-![Mechanical Design](assets/mechanical_design.png)
+*Gambar 3. Realisasi sistem jembatan angkat otomatis dengan rangkaian kendali dan mekanisme motor DC.*
 
-### 5.2 Hardware Assembly
+### 5.2 Tampilan Realisasi Kedua
 
-![Hardware Assembly](assets/hardware_assembly.jpg)
+![Realisasi alat tampak kedua](docs/images/alat-2.jpg)
 
-### 5.3 Final Prototype
+*Gambar 4. Tampilan prototipe dari sudut pengambilan gambar berbeda.*
 
-![Final Prototype](assets/final_project.jpg)
+## 6. PRINSIP KERJA SISTEM
 
-### 5.4 System Flowchart
+1. Sensor HC-SR04 mendeteksi kapal pada jarak kurang dari 10 cm.
+2. ESP32 menerima hasil pembacaan sensor.
+3. Setpoint posisi jembatan diubah menjadi 60°.
+4. Pengendali PID menghitung error antara setpoint dan posisi aktual.
+5. Driver L298N mengatur arah serta kecepatan motor melalui PWM.
+6. Potensiometer membaca posisi aktual sebagai feedback.
+7. Setelah waktu tunggu 10 detik, setpoint dikembalikan ke 0°.
 
-![System Flowchart](assets/flowchart.png)
+Sistem menerapkan **closed-loop control** karena posisi jembatan dikoreksi berdasarkan pembacaan sensor feedback.
 
-### 5.5 Demonstration
+## 7. METODE KENDALI PID
 
-**Video Demo:** [Masukkan Link Video]
+Sistem menggunakan pengendali PID digital dengan persamaan:
 
-![Demo GIF](assets/demo.gif)
+\[
+u(t)=K_p e(t)+K_i\int_0^t e(\tau)\,d\tau+K_d\frac{de(t)}{dt}
+\]
 
----
+Keterangan:
 
-## 6. Testing Results
+| Simbol | Keterangan |
+|---|---|
+| \(K_p\) | Gain proporsional |
+| \(K_i\) | Gain integral |
+| \(K_d\) | Gain derivatif |
+| \(e(t)\) | Error posisi |
+| \(u(t)\) | Sinyal kendali motor |
+| \(t\) | Waktu |
+| \(\tau\) | Variabel integrasi |
 
-### 6.1 PID Parameter Tuning
+**Konfigurasi sistem:**
+- Mikrokontroler: ESP32 DevKit V1.
+- Periode sampling: 20 ms.
+- Frekuensi sampling: 50 Hz.
+- Pembacaan sensor: Exponential Moving Average (EMA).
+- Pengendali: PID digital.
+- Pembatasan keluaran: PWM dan anti-windup.
 
-| Variasi | Kp | Ki | Kd | Keterangan |
-|---|---:|---:|---:|---|
-| Variasi 1 | 0.06 | 0 | 0 | P Control |
-| Variasi 2 | 0.12 | 0.20 | 0 | Respons berosilasi |
-| Variasi 3 | 0.12 | 0.20 | 0.025 | Parameter PID terbaik pada pengujian |
+## 8. HASIL PENGUJIAN
 
-### 6.2 Repeatability Test
+### 8.1 Pengujian Variasi PID Hardware
 
-| Pengujian | Settling Time (s) | Overshoot (%) | Steady State Error (%) |
-|---|---:|---:|---:|
-| 1 | 1.74 | 2.08 | 1.25 |
-| 2 | 1.70 | 0.37 | 0.28 |
-| 3 | 1.52 | 3.08 | 3.07 |
-| 4 | 1.70 | 0.78 | 0.53 |
-| 5 | 1.76 | 1.40 | 0.38 |
-| **Rata-rata** | **1.68** | **1.54** | **1.10** |
-| Standar Deviasi | 0.10 | 1.08 | 1.16 |
-
-### 6.3 Step Response Graph
-
-![Step Response](assets/step_response.png)
-
-### 6.4 Open Loop Testing
-
-| PWM | Tegangan (V) | Kecepatan (RPM) | Sudut Terukur |
-|---|---:|---:|---:|
-| 10% | 1.45 | 10.32 | 60.70° |
-| 25% | 3.38 | 41.41 | 59.64° |
-| 50% | 4.34 | 63.58 | 61.04° |
-| 75% | 4.15 | 78.70 | 66.11° |
-| 100% | 5.42 | 90.12 | 64.89° |
-
-![Open Loop Testing](assets/open_loop.png)
-
-### 6.5 Disturbance Rejection Testing
+Salah satu variasi pengujian hardware yang digunakan menghasilkan:
 
 | Parameter | Hasil |
-|---|---|
-| Jenis gangguan | Belum diisi |
-| Waktu pemulihan | Belum diisi |
-| Deviasi maksimum | Belum diisi |
+|---|---:|
+| Kp | 0,12 |
+| Ki | 0,20 |
+| Kd | 0,025 |
+| Delay Time | 0,24 detik |
+| Rise Time | 0,54 detik |
+| Peak Time | 0,82 detik |
+| Settling Time | 0,82 detik |
+| Maximum Overshoot | 3,50% |
+| Steady-State Error | 0,32% |
 
-![Disturbance Testing](assets/disturbance_test.png)
+Hasil ini menunjukkan bahwa sistem mampu mencapai posisi target dengan overshoot dan error keadaan tunak yang relatif kecil.
 
-### 6.6 Testing Evaluation
+### 8.2 Pengujian Konsistensi
 
-Berdasarkan pengujian repeatability, diperoleh hasil rata-rata:
+Pengujian dilakukan sebanyak lima kali untuk melihat konsistensi respons sistem.
 
-- Settling Time: 1.68 detik.
-- Overshoot: 1.54%.
-- Steady State Error: 1.10%.
+| Parameter | Nilai Rata-rata |
+|---|---:|
+| Settling Time | 1,68 detik |
+| Overshoot | 1,54% |
+| Steady-State Error | 1,10% |
 
-Parameter PID terbaik pada pengujian perangkat keras adalah Kp = 0.12, Ki = 0.20, dan Kd = 0.025.
+Hasil pengujian menunjukkan bahwa sistem dapat mencapai posisi target dengan respons yang relatif konsisten.
 
----
+## 9. ANALISIS SISTEM
 
-## 7. Repository Structure
+Pengaruh masing-masing parameter PID terhadap respons motor:
 
-Struktur direktori repository proyek:
+- **Kp (Proportional):** Memengaruhi kecepatan respons. Nilai terlalu besar dapat meningkatkan overshoot.
+- **Ki (Integral):** Membantu mengurangi error keadaan tunak, tetapi nilai terlalu besar dapat menyebabkan osilasi.
+- **Kd (Derivative):** Membantu meredam perubahan respons dan mengurangi overshoot.
 
-    Automatic-Bridge-System/
-    │
-    ├── assets/
-    │   ├── demo.gif
-    │   ├── schematic.png
-    │   ├── block_diagram.png
-    │   ├── mechanical_design.png
-    │   ├── hardware_assembly.jpg
-    │   ├── final_project.jpg
-    │   ├── flowchart.png
-    │   ├── step_response.png
-    │   ├── open_loop.png
-    │   └── disturbance_test.png
-    │
-    ├── src/
-    │   └── [Source Code ESP32]
-    │
-    ├── docs/
-    │   └── [Laporan Proyek]
-    │
-    ├── README.md
-    └── LICENSE
+Perbedaan hasil simulasi dan hardware dapat dipengaruhi oleh:
+- Backlash pada gearbox N20.
+- Noise pembacaan potensiometer.
+- Gesekan pada mekanisme jembatan.
+- Penurunan tegangan pada driver L298N.
+- Perubahan beban mekanik.
 
----
+## 10. KESIMPULAN
 
-## 8. Contributors
+Sistem jembatan angkat otomatis berhasil dirancang menggunakan ESP32 dengan metode kendali PID digital.
 
-Proyek Automatic Bridge System dikerjakan oleh:
+Sensor HC-SR04 digunakan untuk mendeteksi keberadaan kapal, sedangkan potensiometer memberikan feedback posisi jembatan. Pengendali PID mengatur motor DC melalui driver L298N untuk mencapai posisi target 0° dan 60°.
 
-| No. | Nama | NIM | Tanggung Jawab |
-|---|---|---|---|
-| 1 | Syahrul Gumilar | 101032400188 | Hardware & Wiring |
-| 2 | Ghaitsa Najwa Sakib | 101032400118 | Firmware & PID Algorithm |
-| 3 | Farid Khaliq Ahmad | 101032400086 | Testing & Data Logging |
-| 4 | Ibrahim Rufi | 101032430018 | Modeling & Data Analysis |
+Berdasarkan lima kali pengujian, sistem memperoleh rata-rata settling time sebesar 1,68 detik, overshoot 1,54%, dan steady-state error 1,10%.
+
+## 11. PENGEMBANGAN SELANJUTNYA
+
+- Mengoptimalkan parameter PID.
+- Meningkatkan akurasi pembacaan posisi.
+- Mengurangi backlash dan gesekan mekanik.
+- Melakukan pengujian dengan variasi beban.
+- Menambahkan pengaman batas sudut mekanik.
 
 ---
 
-## 9. Missing Data & Documentation Checklist
-
-Daftar dokumentasi dan data yang perlu dilengkapi untuk menyempurnakan repository proyek.
-
-### 9.1 Hardware Documentation
-
-- [x] Foto keseluruhan prototipe.
-- [ ] Foto tampak depan jembatan.
-- [ ] Foto tampak samping jembatan.
-- [ ] Foto motor DC Gearbox N20.
-- [ ] Foto potensiometer B10K.
-- [ ] Foto sensor HC-SR04.
-- [ ] Foto ESP32 dan driver L298N.
-- [ ] Foto proses perakitan hardware.
-
-### 9.2 Circuit Documentation
-
-- [ ] Diagram rangkaian lengkap.
-- [ ] Diagram blok sistem.
-- [ ] Tabel koneksi GPIO ESP32 yang sebenarnya.
-- [ ] Dokumentasi pembagi tegangan HC-SR04.
-- [ ] Dokumentasi konfigurasi power supply dan common ground.
-
-### 9.3 Software Documentation
-
-- [ ] Source code ESP32.
-- [ ] Daftar library yang digunakan.
-- [ ] Implementasi algoritma PID.
-- [ ] Program pembacaan HC-SR04.
-- [ ] Program pembacaan potensiometer.
-- [ ] Program pengendalian motor L298N.
-- [ ] Flowchart program.
-- [ ] Link repository source code.
-
-### 9.4 Testing Documentation
-
-- [ ] Grafik pengujian open-loop.
-- [ ] Grafik hubungan PWM dan kecepatan motor.
-- [ ] Grafik step response variasi P.
-- [ ] Grafik step response variasi PI.
-- [ ] Grafik step response variasi PID.
-- [ ] Grafik repeatability test.
-- [ ] Grafik disturbance rejection.
-- [ ] Data waktu pemulihan setelah gangguan.
-- [ ] Data deviasi maksimum akibat gangguan.
-- [ ] Video demonstrasi pengujian sistem.
-
-### 9.5 Additional Documentation
-
-- [ ] Datasheet ESP32.
-- [ ] Datasheet motor DC Gearbox N20.
-- [ ] Datasheet driver L298N.
-- [ ] Datasheet sensor HC-SR04.
-- [ ] Datasheet potensiometer B10K.
-- [ ] File laporan akhir PDF.
-- [ ] Link video demonstrasi akhir.
-
----
-
-## Project Status
-
-**Documentation in Progress**
-
-Repository ini berisi dokumentasi perancangan, implementasi, dan pengujian prototipe Automatic Bridge System. Dokumentasi akan diperbarui sesuai kelengkapan data, hasil pengujian, dan source code proyek.
+**Mata Kuliah:** Sistem Kendali dan Mekanika (ACK3AAB3)  
+**Metode Kendali:** Digital PID  
+**Mikrokontroler:** ESP32 DevKit V1
